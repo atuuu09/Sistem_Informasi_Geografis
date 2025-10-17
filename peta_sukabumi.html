@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peta Kota Sukabumi - Toko Bunga</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body>
+  <h2 style="text-align:center;">🗺️ Peta Kota Sukabumi - Lokasi Toko Bunga 🌸</h2>
+  <div id="map" style="height: 600px; border: 2px solid #333;"></div>
+
+  <script>
+    // Inisialisasi peta pusat Sukabumi
+    var map = L.map('map').setView([-6.9232, 106.9281], 13);
+
+    // --- 2 BASE MAP ---
+    var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap contributors'
+    });
+
+    var satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles © Esri & OpenStreetMap'
+    });
+
+    osm.addTo(map); // base map default
+
+    // --- 3 OVERLAY LAYER ---
+    // 1️⃣ Marker toko bunga
+    var markerLayer = L.layerGroup();
+    var toko1 = L.marker([-6.9235, 106.9269]).bindPopup("<b>Toko Bunga Mawar Indah</b><br>Jl. Suryakencana No.45");
+    var toko2 = L.marker([-6.9187, 106.9342]).bindPopup("<b>Toko Bunga Melati Cantik</b><br>Jl. Ahmad Yani No.22");
+    var toko3 = L.marker([-6.9311, 106.9205]).bindPopup("<b>Toko Bunga Sakura Florist</b><br>Jl. R. Syamsudin SH No.17");
+    markerLayer.addLayer(toko1).addLayer(toko2).addLayer(toko3);
+
+    // 2️⃣ Polyline (jalur pengantaran antar toko)
+    var polylineLayer = L.polyline([
+      [-6.9235, 106.9269],
+      [-6.9187, 106.9342],
+      [-6.9311, 106.9205]
+    ], {
+      color: 'blue',
+      weight: 3,
+      opacity: 0.7
+    }).bindPopup("Rute antar Toko Bunga");
+
+    // 3️⃣ Polygon (contoh area batas pusat Sukabumi)
+    var polygonLayer = L.polygon([
+      [-6.9225, 106.9255],
+      [-6.9210, 106.9300],
+      [-6.9260, 106.9320],
+      [-6.9280, 106.9265]
+    ], {
+      color: "red",
+      fillColor: "#f03",
+      fillOpacity: 0.2
+    }).bindPopup("Area pusat kota Sukabumi");
+
+    // --- Tambahkan batas wilayah Sukabumi (GeoJSON) ---
+    fetch("batas_sukabumi.geojson")
+      .then(res => res.json())
+      .then(data => {
+        var batasLayer = L.geoJSON(data, {
+          style: {
+            color: "green",
+            weight: 2,
+            fillOpacity: 0
+          }
+        }).bindPopup("Batas Administratif Kota Sukabumi");
+        // Masukkan semua layer ke control
+        var baseMaps = {
+          "OpenStreetMap": osm,
+          "Satellite": satellite
+        };
+        var overlayMaps = {
+          "Toko Bunga (Marker)": markerLayer,
+          "Rute Pengantaran (Polyline)": polylineLayer,
+          "Area Pusat Kota (Polygon)": polygonLayer,
+          "Batas Wilayah Sukabumi": batasLayer
+        };
+        // Tambahkan control
+        L.control.layers(baseMaps, overlayMaps).addTo(map);
+        // Tambahkan layer awal
+        markerLayer.addTo(map);
+        polylineLayer.addTo(map);
+        polygonLayer.addTo(map);
+        batasLayer.addTo(map);
+      });
+  </script>
+</body>
+</html>
